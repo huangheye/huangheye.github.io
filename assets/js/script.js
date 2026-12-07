@@ -240,14 +240,24 @@ tabs.forEach((tab, index) => {
   });
 });
 
-window.addEventListener('hashchange', () => {
-  const hashTab = window.location.hash.replace('#', '');
-  activateTab(validTabs.has(hashTab) ? hashTab : 'home', false);
-});
+function activateTabFromHash() {
+  const hash = window.location.hash.slice(1);
+  if (hash === 'selected-talks') {
+    activateTab('service', false);
+    const talks = document.getElementById(hash);
+    talks.focus({ preventScroll: true });
+    talks.scrollIntoView();
+    return;
+  }
+
+  activateTab(validTabs.has(hash) ? hash : 'home', false);
+}
+
+window.addEventListener('hashchange', activateTabFromHash);
 
 document.addEventListener('visibilitychange', () => {
   const activeTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.tab || 'home';
   syncPanelVideos(activeTab);
 });
 
-activateTab(window.location.hash.replace('#', '') || 'home', false);
+activateTabFromHash();
